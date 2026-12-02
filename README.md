@@ -7,7 +7,7 @@ A public Gujarati government-exam preparation website. Student login and registr
 npm install
 npm run dev
 ```
-
+ 
 ## Build
 ```bash
 npm run build
