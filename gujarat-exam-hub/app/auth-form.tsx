@@ -1,0 +1,11 @@
+'use client';
+import { FormEvent, useState } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { createClient } from '@/lib/supabase/client';
+
+export default function AuthForm({mode}:{mode:'login'|'register'}) {
+  const [name,setName]=useState(''); const [email,setEmail]=useState(''); const [password,setPassword]=useState(''); const [message,setMessage]=useState(''); const [busy,setBusy]=useState(false); const router=useRouter();
+  async function submit(e:FormEvent<HTMLFormElement>){e.preventDefault();setBusy(true);setMessage('');try{const supabase=createClient();if(mode==='register'){const {error}=await supabase.auth.signUp({email,password,options:{data:{full_name:name,preferred_language:'gu'}}});if(error)throw error;setMessage('તમારું એકાઉન્ટ બનાવવાની વિનંતી સફળ થઈ. Email confirmation ચાલુ હોય તો Inbox ચકાસો.');}else{const {error}=await supabase.auth.signInWithPassword({email,password});if(error)throw error;router.push('/dashboard');router.refresh();}}catch(err){setMessage(err instanceof Error?err.message:'કંઈક ખોટું થયું. ફરી પ્રયાસ કરો.')}finally{setBusy(false)}}
+  return <div className="auth-wrap"><form className="auth-card" onSubmit={submit}><h1>{mode==='login'?'ફરી સ્વાગત છે!':'મફત એકાઉન્ટ બનાવો'}</h1><p>{mode==='login'?'તમારી તૈયારી ચાલુ રાખવા Login કરો.':'Gujarat Exam Hub સાથે મફત જોડાઓ.'}</p>{message&&<div className="notice">{message}</div>}{mode==='register'&&<div className="field"><label>પૂરું નામ / Full Name</label><input required value={name} onChange={e=>setName(e.target.value)} placeholder="તમારું નામ"/></div>}<div className="field"><label>Email Address</label><input required type="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@example.com"/></div><div className="field"><label>Password</label><input required minLength={6} type="password" value={password} onChange={e=>setPassword(e.target.value)} placeholder="ઓછામાં ઓછા 6 અક્ષર"/></div><button className="btn btn-primary" disabled={busy}>{busy?'Please wait...':mode==='login'?'Login':'Create Free Account'}</button><div className="auth-foot">{mode==='login'?<>એકાઉન્ટ નથી? <Link href="/register">મફતમાં જોડાઓ</Link></>:<>પહેલેથી એકાઉન્ટ છે? <Link href="/login">Login કરો</Link></>}</div></form></div>
+}
