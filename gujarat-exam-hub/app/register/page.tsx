@@ -1,2 +1,2 @@
-import { redirect } from 'next/navigation';
-export default function Page(){ redirect('/'); }
+import AuthForm from '@/app/auth-form';
+export default function RegisterPage(){return <AuthForm mode="register"/>}
